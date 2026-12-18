@@ -1,0 +1,19 @@
+openapi: 3.0.0
+info:
+  title: "COMP2001 API"
+  description: "TrailService Microservice - profile"
+  version: "1.0.0"
+
+servers:
+  - url: "/api" #says what to put at the end of the https stuff to be able to see stuff
+
+paths:
+  /trial:
+    post:
+      operationId: "trial.get_all"
+      tags: 
+        - "User"
+      summary: "Uses authenticator API to validate provided credentials"
+      responses:
+        "200":
+          description: "YAY!"
