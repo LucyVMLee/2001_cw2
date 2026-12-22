@@ -6,7 +6,47 @@ info:
 
 servers:
   - url: "/api" #says what to put at the end of the https stuff to be able to see stuff
-
+components:
+  schemas:
+    User:
+      type: "object"
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: "string"
+        password:
+          type: "string"
+    Account:
+      type: "object"
+      required:
+        - fName
+      properties:
+        fName:
+          type: "string"
+  parameters:
+    email:
+      name: "email"
+      description: "user's email"
+      in: path
+      required: True
+      schema:
+        type: "string"
+    password:
+      name: "email"
+      description: "password"
+      in: path
+      required: True
+      schema:
+        type: "string"
+    fName:
+      name: "fName"
+      description: "user's first name"
+      in: path
+      required: True
+      schema:
+        type: "string"
 paths:
   /trial:
     post:
@@ -17,3 +57,44 @@ paths:
       responses:
         "200":
           description: "YAY!"
+  /authenticator:
+    post:
+      operationId: "authenticator.send_to_authenticator"
+      tags:
+        - "Authenticator"
+      summary: "Posts to authenticator API"
+      requestBody:
+        required: True
+        content:
+          application/x-www-form-urlencoded:        
+            schema:
+                x-body-name: "info"
+                $ref: "#/components/schemas/User"
+      responses:
+        "200":
+          description: "woo hooo"
+  /account_details:
+    get:
+      operationId: "account_details.get_account_information"
+      tags:
+        - "Account_info"
+      summary: "Gets all of the account info like name, DOB, address, etc"
+      responses:
+        "200":
+          description: "Successful"
+    post:
+      operationId: "account_details.update_account_information"
+      tags:
+        - "Account_info"
+      summary: "updates existing resource"
+      requestBody:
+        required: True
+        content:
+          application/x-www-form-urlencoded:        
+            schema:
+                x-body-name: "updated_info"
+                $ref: "#/components/schemas/Account"
+      responses:
+        "200":
+          description: "Successful"
+    

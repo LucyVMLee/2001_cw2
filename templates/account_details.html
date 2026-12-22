@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>COMP2001 API</title>
+</head>
+<body>
+    <h1>Account Details</h1>
+    <a href="/user_home_page/">
+        <button type="button">Back</button>
+    </a>
+    <form action="/api/account_details" method="post">
+        <label for="fname">First name:</label>
+        <input type="text" name="fName" value="{{fName}}">
+        <label for="lname">Last name:</label>
+        <input type="text" name="lName" value="{{lName}}">
+        <label for="DOB">Date of Birth (dd/mm/yyyyy)</label>
+        <input type="dd/mm/yyyyy" name="DOB" value="{{DOB}}">
+        <label for="address">Address</label>
+        <input type="text" name="address" value="{{Address}}">
+        <label for="aboutMe">About Me:</label>
+        <input type="text" name="aboutMe" value="{{AboutMe}}">
+        <label for="height">Height:</label>
+        <input type="number" name="height" value="{{Height}}">
+        <label for="weight">Weight:</label>
+        <input type="number" name="weight" value="{{Weight}}">
+        <label for="phonenum">Phone number:</label>
+        <input type="number" name="phonenum" value="{{PhoneNum}}">
+        <button type="submit">Save Changes</button>
+    </form>
+
+</body>
+</html>
