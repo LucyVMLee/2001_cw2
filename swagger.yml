@@ -66,23 +66,34 @@ paths:
       requestBody:
         required: True
         content:
+          application/json:
+            schema:
+              x-body-name: "info"
+              $ref: "#/components/schemas/User"
           application/x-www-form-urlencoded:        
             schema:
                 x-body-name: "info"
                 $ref: "#/components/schemas/User"
       responses:
         "200":
-          description: "woo hooo"
+          description: "user successfully validated by API"
   /account_details:
-    get:
+    post:
       operationId: "account_details.get_account_information"
       tags:
         - "Account_info"
       summary: "Gets all of the account info like name, DOB, address, etc"
+      requestBody:
+        required: False
+        content:
+          application/json:
+            schema:
+              x-body-name: "info"
+              $ref: "#/components/schemas/User"
       responses:
         "200":
           description: "Successful"
-    post:
+    patch:
       operationId: "account_details.update_account_information"
       tags:
         - "Account_info"
@@ -97,4 +108,12 @@ paths:
       responses:
         "200":
           description: "Successful"
-    
+  /email_preferences:
+    get:
+      operationId: "email_preferences.get_user_choices"
+      tags:
+        - "Email preferences"
+      summary: "gets all previously selected email preferences"
+      responses:
+        "200":
+          description: "Successful" 

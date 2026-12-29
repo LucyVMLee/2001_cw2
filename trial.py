@@ -18,6 +18,7 @@ def get_user_deets(email, password):
     cursor = conn.cursor()
     cursor.execute("SELECT User_ID FROM [dbo].[CW1.Login_Details] WHERE email=? AND password=?", (email, password))
     data = cursor.fetchall()
+    print(data)
     userID = data[0][0]
     print(f"userID: {userID}")
     if data[0] is None:

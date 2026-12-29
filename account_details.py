@@ -1,53 +1,85 @@
 from config import db, ma, conn
-from flask import abort, make_response, render_template, redirect
+from flask import abort, make_response, render_template, request, redirect
 import requests;
-from trial import return_userID
+import json;
+from trial import return_userID, get_user_deets
 
-def get_account_information():
+def get_account_information(info=None):
     print("YEA")
-    fName = ""
-    lName = ""
-    DOB = ""
-    Address = ""
-    AboutMe = ""
-    Height = ""
-    Weight = ""
-    PhoneNum = ""
-    cursor = conn.cursor()
-    userID = return_userID()
-    print(f"uid: {userID}")
-    cursor.execute("SELECT * FROM [dbo].[CW1.UserDetails] WHERE UserID=?", (userID))
-    user_info = cursor.fetchone()
-    print(f"userinfo: {user_info}")
-    arrayOfSections = ['Null', 'fName', 'lName', 'DOB', 'Address', 'AboutMe', 'Height', 'Weight', 'PhoneNum']
-    
-    for i in range(0, 9):
-        print(len(user_info)-i)
-        print(f"eyyeeeee: {i} and user info = {user_info[i]}")
-        add_info = ""
-        if user_info[i] == None:
-            add_info = " "
+    returntype = ""
+    if request.is_json:
+        returntype = "yaml"
+    else:
+        returntype = "html"
+    if(returntype=="html"):
+        fName = ""
+        lName = ""
+        DOB = ""
+        Address = ""
+        AboutMe = ""
+        Height = ""
+        Weight = ""
+        PhoneNum = ""
+        email = ""
+        cursor = conn.cursor()
+        userID = return_userID()
+        print(f"uid: {userID}")
+        cursor.execute("SELECT * FROM [dbo].[CW1.get_user_login_profile_data] WHERE UserID=?", (userID))
+        user_info = cursor.fetchone()
+        print(f"userinfo: {user_info}")
+        arrayOfSections = ['Null', 'AboutMe', 'DOB',  'fName', 'Height', 'lName', 'PhoneNum', 'Weight', 'email']
+        
+        for i in range(0, 9):
+            print(len(user_info)-i)
+            print(f"eyyeeeee: {i} and user info = {user_info[i]}")
+            add_info = ""
+            if user_info[i] == None:
+                add_info = " "
+            else:
+                add_info = user_info[i]
+            
+            if arrayOfSections[i] == 'fName':
+                fName = add_info
+                print("fname")
+            elif arrayOfSections[i] == 'lName':
+                lName = add_info
+                print("lname")
+            elif arrayOfSections[i] == 'DOB':
+                DOB = add_info
+                print("dob")
+            elif arrayOfSections[i] == "Address":
+                Address = add_info
+                print("add")
+            elif arrayOfSections[i] == 'AboutMe':
+                AboutMe = add_info
+                print("abtme")
+            elif arrayOfSections[i] == "Height":
+                Height = add_info
+                ("height")
+            elif arrayOfSections[i] == "Weight":
+                Weight = add_info
+                print("weight")
+            elif arrayOfSections[i] == "PhoneNum":
+                PhoneNum = add_info
+                print("phnoe")
+            elif arrayOfSections[i] == "email":
+                email = add_info
+                print("email")
+            
+        return make_response(render_template("account_details.html", fName=fName, lName=lName, DOB=DOB, Address=Address, AboutMe=AboutMe, Height=Height, Weight=Weight, PhoneNum=PhoneNum, email=email))
+    else:
+        email = info["email"]
+        password = info["password"]
+        if get_user_deets(email, password) == True:
+            cursor = conn.cursor()
+            userID = return_userID()
+            cursor.execute("SELECT * FROM [dbo].[CW1.get_user_login_profile_data] WHERE UserID=?", (userID))
+            user_info = str(cursor.fetchone())
+            return make_response(user_info, 200)
         else:
-            add_info = user_info[i]
-        if arrayOfSections[i] == 'fName':
-            fName = add_info
-        elif arrayOfSections[i] == 'lName':
-            lName = add_info
-        elif arrayOfSections[i] == 'DOB':
-            DOB = add_info
-        elif arrayOfSections[i] == "Address":
-            Address = add_info
-        elif arrayOfSections[i] == 'AboutMe':
-            AboutMe = add_info
-        elif arrayOfSections[i] == "Height":
-            Height = add_info
-        elif arrayOfSections[i] == "Weight":
-            Weight = add_info
-        elif arrayOfSections[i] == "PhoneNum":
-            PhoneNum = add_info
-    
-    return make_response(render_template("account_details.html", fName=fName, lName=lName, DOB=DOB, Address=Address, AboutMe=AboutMe, Height=Height, Weight=Weight, PhoneNum=PhoneNum))
-    
+            abort(404, "no user information found")
+
+
 def update_account_information(updated_info):
     userID = return_userID()
     cursor = conn.cursor()
