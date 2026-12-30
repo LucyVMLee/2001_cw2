@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>COMP2001 API</title>
+</head>
+<body>
+    <h1>Account Details</h1>
+    <a href="/user_home_page/">
+        <button type="button">Back</button>
+    </a>
+    <h1>Favoutie activities</h1>
+    <h2>{{start}}</h2>
+    <h2>{{ending}}</h2>
+    <form action="/api/activity" method="post">
+        <label><input type="checkbox" name = "Backpacking" >Backpacking</label>
+        <label><input type="checkbox" name = "Bike" >
+            Bike touring
+        </label>
+        <label><input type="checkbox" name = "Birding" >
+            Birding
+        </label>
+        <label><input type="checkbox" name = "Camping" >
+            Camping
+        </label>
+        <label><input type="checkbox" name = "cc_skii" >
+            Cross-country skiing
+        </label>
+        <label><input type="checkbox" name = "Fishing" >
+            Fishing
+        </label>
+        <label><input type="checkbox" name = "Hiking" >
+            Hiking
+        </label>
+        <label><input type="checkbox" name = "Horseback" >
+            Horseback riding
+        </label>
+        <label><input type="checkbox" name = "Mountain" >
+            Mountain biking
+        </label>
+        <label><input type="checkbox" name = "Off-road" >
+            Off-road driving
+        </label>
+        <label><input type="checkbox" name = "Paddle" >
+            Paddle sports
+        </label>
+        <label><input type="checkbox" name = "Road_biking" >
+            Road biking
+        </label>
+        <label><input type="checkbox" name = "Rock_climbing" >
+            Rock climbing
+        </label>
+        <label><input type="checkbox" name = "Running" >
+            Running
+        </label>
+        <label><input type="checkbox" name = "Scenic_driving" >
+            Scenic driving
+        </label>
+        <label><input type="checkbox" name = "Skiing" >
+            Skiing
+        </label><label><input type="checkbox" name = "Snowshoeing" >
+            Snowshoeing
+        </label><label><input type="checkbox" name = "Walking" >
+            Walking
+        </label>
+        <button type="submit">Save Changes</button>
+    </form>
+
+</body>
+</html>

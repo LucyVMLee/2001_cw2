@@ -6,13 +6,15 @@
     <body>
         <h1>User profile</h1>
         <h2>Please select which area of your profile you would like to view/edit</h2>
-        <form action="/api/account_details" method="get">
+        <form action="/api/account_details" method="post">
             <button type = "submit">Account details</button>
         </form>
         <form action="/api/email_preferences" method="get">
             <button type = "submit">Email preferences</button>
         </form>
-        <button>Favourite activity types</button>
+        <form action="/api/activity" method = "get">
+            <button>Favourite activity types</button>
+        </form>
         <button>Saved Trails list</button>
         <button>Delete account</button>
         <p></p>

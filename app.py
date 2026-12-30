@@ -21,6 +21,9 @@ def user_home_page():
 def user_account_info():
     return render_template("account_details.html")
 
+@app.route("/user_email_choices/")
+def user_email_choices():
+    return render_template("email_choices.html")
 
 
 if __name__ == "__main__":

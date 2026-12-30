@@ -80,7 +80,8 @@ def get_account_information(info=None):
             abort(404, "no user information found")
 
 
-def update_account_information(updated_info):
+def update_account_information_html(updated_info):
+    
     userID = return_userID()
     cursor = conn.cursor()
     fName = updated_info['fName']
@@ -94,6 +95,21 @@ def update_account_information(updated_info):
     cursor.execute("UPDATE [dbo].[CW1.UserDetails] SET FirstName=?, LastName=?, DateOfBirth=?, Address=?, AboutMe=?, Height=?, Weight=?, [Phone number]=? WHERE UserID=?",(fName, lName, DOB, address, AboutMe, height, weight, phonenum, userID))
     print("updated")
     conn.commit()
+    return make_response("user information successfully updated", 200)
+
+def update_account_information(updated_info):
+    email = updated_info["email"]
+    password = updated_info["password"]
+    if get_user_deets(email, password) == True:
+        cursor = conn.cursor()
+        aboutme = updated_info["AboutMe"]
+        userID = return_userID()
+        cursor.execute("UPDATE [dbo].[CW1.UserDetails] SET AboutMe=? WHERE UserID=?", (aboutme, userID))
+        conn.commit()
+        return make_response("about me information successfully updated", 200)
+    else:
+        abort(404, "no user information found")
+
 
 
 

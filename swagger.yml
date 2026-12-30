@@ -18,6 +18,19 @@ components:
           type: "string"
         password:
           type: "string"
+    UserUpdateAboutMe:
+      type: "object"
+      required:
+        - email
+        - password
+        - AboutMe
+      properties:
+        email:
+          type: "string"
+        password:
+          type: "string"
+        AboutMe:
+          type: "string"
     Account:
       type: "object"
       required:
@@ -25,6 +38,9 @@ components:
       properties:
         fName:
           type: "string"
+
+    
+
   parameters:
     email:
       name: "email"
@@ -34,8 +50,15 @@ components:
       schema:
         type: "string"
     password:
-      name: "email"
+      name: "password"
       description: "password"
+      in: path
+      required: True
+      schema:
+        type: "string"
+    AboutMe:
+      name: "AboutMe"
+      description: "user's about me section"
       in: path
       required: True
       schema:
@@ -47,6 +70,7 @@ components:
       required: True
       schema:
         type: "string"
+
 paths:
   /trial:
     post:
@@ -89,6 +113,7 @@ paths:
           application/json:
             schema:
               x-body-name: "info"
+              nullable: true
               $ref: "#/components/schemas/User"
       responses:
         "200":
@@ -101,10 +126,32 @@ paths:
       requestBody:
         required: True
         content:
+          application/json:
+            schema:
+              x-body-name: "updated_info"
+              $ref: "#/components/schemas/UserUpdateAboutMe"
           application/x-www-form-urlencoded:        
             schema:
                 x-body-name: "updated_info"
                 $ref: "#/components/schemas/Account"
+          
+      responses:
+        "200":
+          description: "Successful"
+    
+  /account_details/patch_for_html:
+    post:
+      operationId: "account_details.update_account_information_html"
+      tags: 
+        - "Account_info"
+      summary: "This is the 'patch' method only to be used for the html path as it does not support 'patch' as a method"
+      requestBody:
+        required: True
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              x-body-name: "updated_info"
+              $ref: "#/components/schemas/Account"
       responses:
         "200":
           description: "Successful"
@@ -114,6 +161,48 @@ paths:
       tags:
         - "Email preferences"
       summary: "gets all previously selected email preferences"
+      responses:
+        "200":
+          description: "Successful" 
+    post:
+      operationId: "email_preferences.update_choices"
+      tags:
+        - "Email preferences"
+      summary: "it updates the user's email preference choices"
+      requestBody:
+        required: False
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              x-body-name: "updated_info"
+              type: "object"
+              
+
+      responses:
+        "200":
+          description: "Successful"
+
+  /activity:
+    get:
+      operationId: "activity.get_past_activity_choices"
+      tags:
+        - "Favourite activities"
+      summary: "gets all previously selected activity choices"
+      responses:
+        "200":
+          description: "Successful"
+    post:
+      operationId: "activity.update_activity_choices"
+      tags:
+        - "Favourite activities"
+      summary: "it updates the user's email preference choices"
+      requestBody:
+        required: False
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              x-body-name: "updated_info"
+              type: "object"
       responses:
         "200":
           description: "Successful" 
