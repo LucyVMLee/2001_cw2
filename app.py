@@ -25,6 +25,16 @@ def user_account_info():
 def user_email_choices():
     return render_template("email_choices.html")
 
+@app.route("/make_new_list/")
+def make_new_list():
+    return render_template("make_new_list.html")
 
+@app.route("/back_to_lists/")
+def go_back_to_saved_list_home():
+    return render_template("saved_list.html")
+
+@app.route("/deleted/")
+def home_after_delete():
+    return render_template("home.html")
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8000, debug=True)

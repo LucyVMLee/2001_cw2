@@ -1,0 +1,17 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>COMP2001 API</title>
+</head>
+<body>
+    <h1>You have not saved any trails to this list yet, please go to the trail service to do this</h1>
+    <form action="/api/savedList" method = "get">
+        <button type="submit">Back</button>
+     </form>
+    <form action="/api/lists_delete" method="post">
+        <button type = "submit" name = {{listID}}>Delete list</button>
+    </form>
+    
+
+</body>
+</html>

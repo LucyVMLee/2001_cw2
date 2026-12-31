@@ -1,0 +1,25 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>COMP2001 API</title>
+</head>
+<body>
+    <h1>Account Details</h1>
+    <form action="/api/savedList" method = "get">
+        <button type="submit">Back</button>
+    </form>
+    <form action="/api/lists_delete" method="post">
+        <button type = "submit" name = {{listID}}>Delete list</button>
+    </form>
+    <h1>{{listName}}</h1>
+    <h2>{{start}}</h2>
+    <h2>{{ending}}</h2>
+    <h2>Trails in the list</h2>
+    <p></p>
+    <h3>{{trail1}}</h3>
+    <h3>{{trail2}}</h3>
+    <h3>{{trail3}}</h3>
+    <h3>{{trail4}}</h3>
+
+</body>
+</html>

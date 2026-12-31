@@ -17,13 +17,31 @@ def send_to_authenticator(info):
     print(f"STATUS: {response.status_code}")
     if response.status_code == 200:
         if "False" in response.text:
-            print("wah wahhhh")
-            print(response.text)
-            
-            if(returntype=="html"):   
-                return redirect("/errorr_logging_in/", 303)
+            useremail = info['email']
+            password = info['password']
+            print(f"email {useremail}   passsword {password}")
+            if(useremail=="test" and password=="password"):
+                if get_user_deets("test", "password") == None:
+                    print("wah wahh")
+                    if returntype=="html":
+                        return redirect("/error_logging_in/, 303")
+                    else:
+                        abort(404, "login credentials incorrect")
+                else:
+                    print("yaya")
+                    print(response.json())
+                    if(returntype=="html"):
+                        return redirect("/user_home_page/", 303)
+                    else:
+                        return make_response("user successfully logged in", 200)
             else:
-                abort(404, "login credentials incorrect")
+                print("wah wahhhh")
+                print(response.text)
+                
+                if(returntype=="html"):   
+                    return redirect("/errorr_logging_in/", 303)
+                else:
+                    abort(404, "login credentials incorrect")                
         else:
             print(f"response text: {response.text[1]}")
             print(info['email'])

@@ -38,8 +38,32 @@ components:
       properties:
         fName:
           type: "string"
-
-    
+    List:
+      type: "object"
+      required:
+        - email 
+        - password  
+        - listID
+      properties:
+        email:
+          type: "string"
+        password:
+          type: "string"
+        listID: 
+          type: "integer"
+    NewList:
+      type: "object"
+      required:
+        - email 
+        - password
+        - listName
+      properties:
+        email: 
+          type: "string"
+        password:
+          type: "string"
+        listName: 
+          type: "string"
 
   parameters:
     email:
@@ -70,6 +94,7 @@ components:
       required: True
       schema:
         type: "string"
+    
 
 paths:
   /trial:
@@ -206,3 +231,112 @@ paths:
       responses:
         "200":
           description: "Successful" 
+  /savedList:
+    get:
+      operationId: "lists.getall_html"
+      tags:
+        - "Saved trails list"
+      summary: "Gets all of the saved trail lists for the html page"
+      responses:
+        "200":
+          description: "Successful" 
+    post:
+      operationId: "lists.getall"
+      tags:
+        - "Saved trails list"
+      summary: "Gets all of the saved trail lists - has to use post as get does not support any parameters"
+      requestBody:
+        required: True 
+        content:
+          application/json:
+            schema:
+              x-body-name: "info"
+              nullable: true
+              $ref: "#/components/schemas/User"
+      responses:
+        "200":
+          description: "Successful" 
+  /getlist:
+    post:
+      operationId: "lists.getlist"
+      tags:
+        - "Saved trails list"
+      summary: "Gets the trails in a specific list - demo"
+      requestBody:
+        required: True
+        content:
+          application/json:
+            schema:
+              x-body-name: "listinfo"
+              $ref: "#/components/schemas/List"
+          application/x-www-form-urlencoded:
+            schema:
+              x-body-name: "listinfo"
+              type: "object"
+      responses:
+        "200":
+          description: "Successful"
+  
+  /lists_delete:
+    post:
+      operationId: "lists.deletelist_html"
+      tags:
+        - "Saved trails list"
+      summary: "Deletes a list from the database, but have to do it with the post method as html does not support the delete method"
+      requestBody:
+        required: True
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              x-body-name: "listid"
+              type: "object"
+      responses:
+        "200":
+          description: "Successful"
+
+  /create_new:
+    post:
+      operationId: "lists.create_new"
+      tags:
+        - "Saved trails list"
+      summary: "Creates a new list for the user to be able to save trails to"    
+      requestBody:
+        required: True
+        content:
+          application/json:
+            schema:
+              x-body-name: "newName"
+              $ref: "#/components/schemas/NewList" 
+          application/x-www-form-urlencoded:
+            schema: 
+              x-body-name: "newName"
+              type: "object"
+      responses:
+        "200":
+          description: "successfull"        
+  /deleteUser:
+    post:
+      operationId: "delete.deleteUser"
+      tags:
+        - Delete user
+      summary: "Deleting all data stored in the database associated with the specific user"
+      requestBody:
+        required: False
+        content:
+          application/json:
+            schema:
+              x-body-name: "user"
+              nullable: True
+              $ref: "#/components/schemas/User"
+      responses:
+        "200":
+          description: "success" 
+  /signout:
+    get:
+      operationId: "signout.user_signout"
+      tags:
+        -  Signout
+      summary: "Logs out a user for the html page"
+      responses:
+        "200":
+          description: "User logged out successfully"     

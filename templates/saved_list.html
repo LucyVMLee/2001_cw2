@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>COMP2001 API</title>
+</head>
+<body>
+    <h1>Account Details</h1>
+    <a href="/user_home_page/">
+        <button type="button">Back</button>
+    </a>
+    <h1>Favoutie activities</h1>
+    <h2>{{start}}</h2>
+    <h2>{{ending}}</h2>
+    <a href="/make_new_list/">
+        <button type="button">Make new</button>
+    </a>
+    <form action="/api/getlist" method = "post">
+        <button type = "submit" name = "1">{{list1}}</button>
+    </form>
+    <form action="/api/getlist" method = "post">
+        <button type = "submit" name = "2">{{list2}}</button>
+    </form>
+    <form action="/api/getlist" method = "post">
+        <button type = "submit" name = "3">{{list3}}</button>
+    </form>
+    <form action="/api/getlist" method = "post">
+        <button type = "submit" name = "4">{{list4}}</button>
+    </form>
+</body>
+</html>

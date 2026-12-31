@@ -16,7 +16,7 @@ def get_all():
 def get_user_deets(email, password):
     global userID
     cursor = conn.cursor()
-    cursor.execute("SELECT User_ID FROM [dbo].[CW1.Login_Details] WHERE email=? AND password=?", (email, password))
+    cursor.execute("SELECT User_ID FROM [CW2].[Login_Details] WHERE email=? AND password=?", (email, password))
     data = cursor.fetchall()
     print(data)
     userID = data[0][0]
@@ -25,5 +25,7 @@ def get_user_deets(email, password):
         return None
     else: 
         return True
+def set_to_null():
+    userID=""
 def return_userID():
     return userID

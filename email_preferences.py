@@ -94,6 +94,7 @@ def update_choices(updated_info):
         updated_info = json.loads(updated_info)
         returntype = "yaml"
     if(returntype=="html"):
+        error = ""
         print(f"infoooo: {updated_info}" )
         userID = return_userID()
         cursor = conn.cursor()
@@ -116,32 +117,39 @@ def update_choices(updated_info):
             newIDs.append(6)
             if(len(newIDs)!=1):
                 print("cant have no emails and another option")
+                error = "Error! You cannot select 'no emails' and another email choice, please try again"
         if len(newIDs) == 0:
             print("nope")
+            error = "Error! You haven't selected an email preference, please select at least one and then save again"
+            return make_response(render_template("email_preferences_error.html", error=error))
         else:
-            print(newIDs)
-            for i in range(0, len(originalids)):
-                currentID = originalids[i][1]
-                print(f"id {currentID}")
-                if currentID not in  newIDs:
-                    userID = int(userID)
-                    currentID = int(currentID)
-                    cursor.execute("DELETE FROM [CW2].[UserChosenEmailPreferences] WHERE UserID=? AND PreferenceID=? ", (userID, currentID))
+            if error != "":
+                return make_response(render_template("email_preferences_error.html", error=error))
+            else:
+                print(newIDs)
+                for i in range(0, len(originalids)):
+                    currentID = originalids[i][1]
+                    print(f"id {currentID}")
+                    if currentID not in  newIDs:
+                        userID = int(userID)
+                        currentID = int(currentID)
+                        cursor.execute("DELETE FROM [CW2].[UserChosenEmailPreferences] WHERE UserID=? AND PreferenceID=? ", (userID, currentID))
+                        conn.commit()
+                    else:
+                        add = []
+                        for i in range(0, len(newIDs)):
+                            print(f"current {currentID}   newid {newIDs}")
+                            if(newIDs[i]!=currentID):
+                                add.append(newIDs[i])
+                        newIDs = add
+                for i in range(0, len(newIDs)):
+                    currentID = newIDs[i]
+                    cursor.execute("INSERT INTO [CW2].[UserChosenEmailPreferences] VALUES (?,?)", [userID, currentID ])
                     conn.commit()
-                else:
-                    add = []
-                    for i in range(0, len(newIDs)):
-                        print(f"current {currentID}   newid {newIDs}")
-                        if(newIDs[i]!=currentID):
-                            add.append(newIDs[i])
-                    newIDs = add
-            for i in range(0, len(newIDs)):
-                currentID = newIDs[i]
-                cursor.execute("INSERT INTO [CW2].[UserChosenEmailPreferences] VALUES (?,?)", [userID, currentID ])
-                conn.commit()
 
-            cursor.execute("SELECT * FROM [CW2].[UserChosenEmailPreferences] WHERE UserID=?", [userID])
-            print(cursor.fetchall())
+                cursor.execute("SELECT * FROM [CW2].[UserChosenEmailPreferences] WHERE UserID=?", [userID])
+                print(cursor.fetchall())
+                return make_response(render_template("success_message.html"))
             
         #need to get the ids out of the originalids array thingy
         

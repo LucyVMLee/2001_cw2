@@ -95,7 +95,7 @@ def update_account_information_html(updated_info):
     cursor.execute("UPDATE [dbo].[CW1.UserDetails] SET FirstName=?, LastName=?, DateOfBirth=?, Address=?, AboutMe=?, Height=?, Weight=?, [Phone number]=? WHERE UserID=?",(fName, lName, DOB, address, AboutMe, height, weight, phonenum, userID))
     print("updated")
     conn.commit()
-    return make_response("user information successfully updated", 200)
+    return make_response(render_template("success_message.html"))
 
 def update_account_information(updated_info):
     email = updated_info["email"]

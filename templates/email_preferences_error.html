@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>COMP2001 API</title>
+</head>
+<body>
+    <h1>Account Details</h1>
+    <a href="/user_home_page/">
+        <button type="button">Back</button>
+    </a>
+    <h1>Email preference options</h1>
+    <h2>{{start}}</h2>
+    <h2>{{ending}}</h2>
+    <form action="/api/email_preferences" method="post">
+        <label><input type="checkbox" name = "gearshop" >
+            Emails from gear shop
+        </label>
+        <label><input type="checkbox" name = "exclusive" >
+            Exclusive offers
+        </label>
+        <label><input type="checkbox" name = "discounts" >
+            Discounts
+        </label>
+        <label><input type="checkbox" name = "tips" >
+            Emails about product tips
+        </label>
+        <label><input type="checkbox" name = "newFeature" >
+            Emails about new features
+        </label>
+        <label><input type="checkbox" name = "none" >
+            I do not want to recieve any additional emails
+        </label>
+        <button type="submit">Save Changes</button>
+    </form>
+    <h2>{{error}}</h2>
+</body>
+</html>

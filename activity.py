@@ -275,6 +275,7 @@ def update_activity_choices(updated_info):
 
             cursor.execute("SELECT * FROM [CW2].[UserChosenActivities] WHERE UserID=?", [userID])
             print(cursor.fetchall())
+            return make_response(render_template("success_message.html"))
             
         #need to get the ids out of the originalids array thingy
         
