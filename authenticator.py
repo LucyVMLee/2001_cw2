@@ -20,8 +20,8 @@ def send_to_authenticator(info):
             useremail = info['email']
             password = info['password']
             print(f"email {useremail}   passsword {password}")
-            if(useremail=="test" and password=="password"):
-                if get_user_deets("test", "password") == None:
+            if(useremail=="test" and password=="test"):
+                if get_user_deets("test", "test") == None:
                     print("wah wahh")
                     if returntype=="html":
                         return redirect("/error_logging_in/, 303")
@@ -62,6 +62,10 @@ def send_to_authenticator(info):
     else: 
         print("wah wahhhh")
         print(response.text)
+        email = info['email']
+        password = info['password']
+        print(f"eamil {email}")
+        print(f"pword : {password}")
         if (returntype=="html"):
             return redirect("/errorr_logging_in/", 303)
         else:

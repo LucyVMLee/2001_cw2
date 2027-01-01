@@ -3,7 +3,7 @@ from flask import abort, make_response, render_template, redirect, request
 import requests;
 import json;
 from trial import return_userID, get_user_deets
-
+from authenticator import send_to_authenticator
 def getall_html():
     cursor = conn.cursor()
     userID = return_userID()
@@ -38,7 +38,14 @@ def getall(info):
     cursor = conn.cursor()
     cursor.execute("SELECT * FROM [CW2].[get_user_trail_lists] WHERE UserID=?", (userID))
     user_info = cursor.fetchall()
-    return make_response(user_info, 200)
+    returnarray = []
+    for i in range(0, len(user_info)):
+        name = user_info[i][2]
+        addinfo = {
+            "Trail name": name
+        }
+        returnarray.append(addinfo)
+    return make_response(returnarray, 200)
     
 
 
@@ -47,8 +54,8 @@ def getlist(listinfo):
     if request.mimetype == "application/x-www-form-urlencoded":
         listinfo = request.form.to_dict()
         returntype = "html"
-    elif isinstance(listinfo, bytes):
-        listinfo = json.loads(listinfo)
+    else:
+        listinfo = request.get_json()
         returntype = "yaml"
     if(returntype=="html"):
         userID = return_userID()
@@ -90,6 +97,42 @@ def getlist(listinfo):
             return make_response(render_template("view_list.html", listID=listID, listName=listName, trail1 = trail1, trail2 = trail2, trail3= trail3, trail4 = trail4))
         else:
             return make_response(render_template("view_list_error.html", listID=listID))
+    else:
+        response = send_to_authenticator(listinfo)
+        if '200' in response.status:
+            email = listinfo['email']
+            password = listinfo['password']
+            id = listinfo['listID']
+            get_user_deets(email, password)
+            userID = return_userID()
+            cursor = conn.cursor()
+            returnarray = []
+            cursor.execute("SELECT * FROM [CW2].[SavedListOfTrails] WHERE UserID=? AND ListID=?", [userID, id])
+            listofLists = cursor.fetchall()
+            listName = listofLists[0][0]
+            jsonlist = {
+                "Name": listName
+            }
+            returnarray.append(jsonlist)
+            print(f"list of lists {id}")
+            listID = id
+            cursor.execute("SELECT * FROM [CW2].[get_trails_in_list] WHERE ListID=? AND UserID=?", (listID, userID))
+            listofTrails = cursor.fetchall()
+            print(listofTrails)
+            for i in range(0, len(listofTrails)):
+                trail = listofTrails[i][2]
+                trail_location = listofTrails[i][3]
+                name = "Trail" + str(i+1) + "_Name"
+                location = "Trail"+str(i+1)+ "_Location"
+                addinfo = {
+                    name: trail,
+                    location: trail_location
+                }
+                returnarray.append(addinfo)
+            return make_response(returnarray, 200)
+        else:
+            message = "credentials invalid"
+            return make_response(message, 404)       
         
 def deletelist_html(listid):
     print(listid)  
@@ -103,15 +146,46 @@ def deletelist_html(listid):
             conn.commit()
             message = "You have successfully deleted your saved list of trails"
             return make_response(render_template("list_success_message.html", message=message))
-
+def deletelist_swagger(namelist=None):
+    namelist =  request.get_json()
+    response = send_to_authenticator(namelist)
+    print(f"respo {response}")
+    if('200' in response.status):
+        print("yippee")
+        print(f"respo {response.status}")
+        
+        cursor = conn.cursor()
+        email = namelist['email']
+        password = namelist['password']
+        get_user_deets(email, password)
+        userID = return_userID()  
+        print(f"userid {userID}")   
+        userID= int(userID)
+        listname = namelist['listName']
+        cursor.execute("SELECT * FROM [CW2].[SavedListOfTrails] WHERE UserID=? AND ListName=?", (userID, listname))
+        listid = cursor.fetchone()
+        if listid:
+            listid = listid[0]
+            print(f"listid {listid}")
+            cursor.execute("EXEC [CW2].[deleteSavedList] @listID=?, @userid=?", (listid, userID))
+            conn.commit()
+            message = "list deleted successfully"
+            return make_response(message, 200)
+        else:
+            print("nuh uh")
+            message = "no list with that name"
+            return make_response(message, 203)
+    else:
+        message = "credentials not valid"
+        return make_response(message, 404)
 def create_new(newName):
     returntype = ""
     print("HERE")
     if request.mimetype == "application/x-www-form-urlencoded":
         newName = request.form.to_dict()
         returntype = "html"
-    elif isinstance(newName):
-        newName = json.loads(newName)
+    else:
+        newName = request.get_json()
         returntype = "yaml"
     if(returntype=="html"):
         userID = return_userID()
@@ -121,3 +195,20 @@ def create_new(newName):
         conn.commit()
         message = f"New list created with the name {name}"
         return make_response(render_template("list_success_message.html", message=message))
+    else:
+        response = send_to_authenticator(newName)
+        if '200' in response.status:
+            email = newName['email']
+            password = newName['password']
+            name = newName['listName']
+            get_user_deets(email, password)
+            userID = return_userID()
+            cursor = conn.cursor()
+            cursor.execute("INSERT INTO [CW2].[SavedListOfTrails] (ListName, UserID) VALUES (?,?)", (name, userID))
+            conn.commit()
+            message = "New list successfully made!"
+            return make_response(message, 200)
+        else:
+            message = "credentials invalid"
+            return make_response(message, 404)
+

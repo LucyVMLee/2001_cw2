@@ -2,7 +2,34 @@ from config import db, ma, conn
 from flask import abort, make_response, render_template, redirect, request
 import requests;
 import json;
-from trial import return_userID
+from trial import return_userID, get_user_deets
+from authenticator import send_to_authenticator
+
+def get_past_activity_choices_swagger(credentials):
+    credentials = request.get_json()
+    response = send_to_authenticator(credentials)
+    if '200' in response.status:
+        email = credentials['email']
+        password = credentials['password']
+        get_user_deets(email, password)
+        userID = return_userID()
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM [CW2].[user_activities] WHERE UserID=?", (userID))
+        activities = cursor.fetchall()
+        returnarray = []
+        for i in range(0, len(activities)):
+            activityName = "Activity " + str(i)
+            activity = activities[i][1]
+            addinfo = {
+                activityName: activity
+            }
+            returnarray.append(addinfo)
+        print(f"array {returnarray}")
+        return make_response(returnarray, 200)
+    else:
+        message = "credentials not valid"
+        make_response(message, 200)
+
 
 def get_past_activity_choices():
     cursor = conn.cursor()
@@ -198,9 +225,9 @@ def update_activity_choices(updated_info):
     if request.mimetype == "application/x-www-form-urlencoded":
         updated_info = request.form.to_dict()
         returntype = "html"
-    elif isinstance(updated_info, bytes):
-        updated_info = json.loads(updated_info)
-        returntype = "yaml"
+    else:
+        updated_info = request.get_json()
+        returntype = "yaml"    
     if(returntype=="html"):
         print(f"infoooo: {updated_info}" )
         userID = return_userID()
@@ -280,5 +307,28 @@ def update_activity_choices(updated_info):
         #need to get the ids out of the originalids array thingy
         
 
-
+    else:
+        response = send_to_authenticator(updated_info)
+        if '200' in response.status:
+            email = updated_info['email']
+            password = updated_info['password']
+            name = updated_info['ActivityName']
+            get_user_deets(email, password)
+            userID = return_userID()
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM [CW2].[ActivityChoices] WHERE ActivityName=?", (name))
+            check = cursor.fetchall()
+            print(check)
+            if check:
+                id = check[0][0]
+                cursor.execute("INSERT INTO [CW2].[UserChosenActivities] (UserID, ActivityID) VALUES (?,?)", (userID, id))
+                conn.commit()
+                message = "Activity choice updated"
+                return make_response(message, 200)
+            else:
+                message = "Invalid activity name, please try again"
+                return make_response(message, 200)
+        else:
+            message = "invalid credentials"
+            return make_response(message, 200)
 

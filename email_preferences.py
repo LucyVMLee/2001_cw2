@@ -1,9 +1,9 @@
 from config import db, ma, conn
-from flask import abort, make_response, render_template, redirect, request
+from flask import abort, make_response, render_template, redirect, request, jsonify
 import requests;
 import json;
-from trial import return_userID
-
+from trial import return_userID, get_user_deets
+from authenticator import send_to_authenticator
 def get_user_choices():
     cursor = conn.cursor()
     userID = return_userID()
@@ -82,38 +82,65 @@ def get_user_choices():
         print(send_info)
         return make_response(render_template("email_choices.html", start=start, ending = ending))
 
+def get_user_choices_for_swagger(user_info):
+    response = send_to_authenticator(user_info)
+    print(f"respo {response.status}")
+    if('200' in response.status):
+        cursor = conn.cursor()
+        email = user_info['email']
+        password = user_info['password']
+        get_user_deets(email, password)
+        userID = return_userID()
+        cursor.execute("SELECT * FROM [CW2].[get_all_email_preferences] WHERE UserID=?", (userID))
+        email_preferences = cursor.fetchall()
+        email_return = []
+        for i in range(0, len(email_preferences)):
+            workwith = email_preferences[i]
+            add_data = {
+                "ID": workwith[0],
+                "Preference": workwith[1]
+            }
+            email_return.append(add_data)
+        print(f"printtttt {email_return}")
+        return make_response(jsonify(email_return), 200)    
+    else:
+        message = "Those credentials are invalid"
+        return make_response(message, 404)
+        
+
 
     
 def update_choices(updated_info):
     returntype = ""
+    info = updated_info
     print("HERE")
     if request.mimetype == "application/x-www-form-urlencoded":
-        updated_info = request.form.to_dict()
+        info = request.form.to_dict()
         returntype = "html"
     elif isinstance(updated_info, bytes):
-        updated_info = json.loads(updated_info)
+        info = json.loads(info)
         returntype = "yaml"
     if(returntype=="html"):
         error = ""
-        print(f"infoooo: {updated_info}" )
+        print(f"infoooo: {info}" )
         userID = return_userID()
         cursor = conn.cursor()
         cursor.execute("SELECT * FROM [CW2].[get_all_user_email_choices] WHERE UserID=?", [userID])
         originalids = cursor.fetchall()
         print(f"originalid {originalids}")
-        print(updated_info)
+        print(info)
         newIDs = []
-        if ('gearshop' in updated_info):
+        if ('gearshop' in info):
             newIDs.append(1)
-        if('exclusive' in updated_info):
+        if('exclusive' in info):
             newIDs.append(2)
-        if('discounts' in updated_info):
+        if('discounts' in info):
             newIDs.append(3)
-        if('tips' in updated_info):
+        if('tips' in info):
             newIDs.append(4)
-        if('newFeature' in updated_info):
+        if('newFeature' in info):
             newIDs.append(5)
-        if('none' in updated_info):
+        if('none' in info):
             newIDs.append(6)
             if(len(newIDs)!=1):
                 print("cant have no emails and another option")
@@ -150,7 +177,29 @@ def update_choices(updated_info):
                 cursor.execute("SELECT * FROM [CW2].[UserChosenEmailPreferences] WHERE UserID=?", [userID])
                 print(cursor.fetchall())
                 return make_response(render_template("success_message.html"))
-            
+
+    else:
+        print(f"HERE {info}")
+        response = send_to_authenticator(info)
+        print(f"respo {response.status}")
+        if('200' in response.status):
+            cursor = conn.cursor()
+            email = info['email']
+            password = info['password']
+            get_user_deets(email, password)
+            userID = return_userID()
+            choice = info['nameOfEmailChoice']
+            cursor.execute("SELECT OptionID FROM [CW2].[UserEmailPreferenceOption] WHERE OptionDescription=?", (choice))
+            optionid = cursor.fetchone()
+            print(f"optionnnn {optionid[0]}")
+            optionid = optionid[0]
+            cursor.execute("INSERT INTO [CW2].[UserChosenEmailPreferences] (UserID, PreferenceID) VALUES (?,?)", (userID, optionid))
+            conn.commit()
+            message = "Email preference updated"
+            return make_response(message, 200)
+        else:
+            message = "Credentials invalid"
+            return make_response(message, 404)
         #need to get the ids out of the originalids array thingy
         
 

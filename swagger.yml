@@ -51,6 +51,31 @@ components:
           type: "string"
         listID: 
           type: "integer"
+    Update_email:
+      type: "object"
+      required:
+        - email
+        - password
+        - nameOfEmailChoice
+      properties:
+        email:
+          type: "string"
+        password:
+          type: "string"
+        nameOfEmailChoice:
+          type: "string"
+    Delete_list:
+      required:
+        - email 
+        - password
+        - listName
+      properties:
+        email:
+          type: "string"
+        password: 
+          type: "string"
+        listName:
+          type: "string"  
     NewList:
       type: "object"
       required:
@@ -63,8 +88,21 @@ components:
         password:
           type: "string"
         listName: 
+          type: "string"  
+    AddActivity:
+      type: "object"
+      required:
+        - email
+        - password
+        - ActivityName
+      properties:
+        email:
           type: "string"
-
+        password:
+          type: "string"
+        ActivityName:
+          type: "string"
+    
   parameters:
     email:
       name: "email"
@@ -102,7 +140,15 @@ paths:
       operationId: "trial.get_all"
       tags: 
         - "User"
-      summary: "Uses authenticator API to validate provided credentials"
+      summary: "Gets information from the database"
+      requestBody:
+        required: False
+        content:
+          application/json:
+            schema:
+              x-body-name: "credentials"
+              nullable: True
+              $ref: "#/components/schemas/User"
       responses:
         "200":
           description: "YAY!"
@@ -155,10 +201,7 @@ paths:
             schema:
               x-body-name: "updated_info"
               $ref: "#/components/schemas/UserUpdateAboutMe"
-          application/x-www-form-urlencoded:        
-            schema:
-                x-body-name: "updated_info"
-                $ref: "#/components/schemas/Account"
+            
           
       responses:
         "200":
@@ -185,7 +228,7 @@ paths:
       operationId: "email_preferences.get_user_choices"
       tags:
         - "Email preferences"
-      summary: "gets all previously selected email preferences"
+      summary: "gets all previously selected email preferences - HTML ONLY"
       responses:
         "200":
           description: "Successful" 
@@ -197,15 +240,37 @@ paths:
       requestBody:
         required: False
         content:
+          application/json:
+            schema:
+              x-body-name: "updated_info"
+              $ref: "#/components/schemas/Update_email"
+            example:
+              email: "example@email.com"
+              password: "API_password"
+              nameOfEmailChoice: "From gear shop, Exclusive offers, Discounts, Product tips, New feature announcements, None"
           application/x-www-form-urlencoded:
             schema:
               x-body-name: "updated_info"
               type: "object"
-              
-
       responses:
         "200":
           description: "Successful"
+  /email_preferences/get_for_swagger:
+    post:
+      operationId: "email_preferences.get_user_choices_for_swagger"
+      tags:
+        - "Email preferences"
+      summary: "gets all previously selected email preferences"
+      requestBody:
+        required: True 
+        content:
+          application/json:
+            schema:
+              x-body-name: "user_info"
+              $ref: "#/components/schemas/User"
+      responses:
+        "200":
+          description: "Successful" 
 
   /activity:
     get:
@@ -224,6 +289,14 @@ paths:
       requestBody:
         required: False
         content:
+          application/json:
+            schema:
+              x-body-name: "updated_info"
+              $ref: "#/components/schemas/AddActivity"
+            example:
+              email: "example@email.com"
+              password: "API_password"
+              ActivityName: "Birding, Fishing, Hiking, etc "
           application/x-www-form-urlencoded:
             schema:
               x-body-name: "updated_info"
@@ -231,6 +304,22 @@ paths:
       responses:
         "200":
           description: "Successful" 
+  /activity_swagger:
+    post:
+      operationId: "activity.get_past_activity_choices_swagger"
+      tags:
+        - "Favourite activities"
+      summary: "gets all previously selected activity choices - SWAGGER"
+      requestBody:
+        required: True
+        content:
+          application/json:
+            schema:
+              x-body-name: "credentials"
+              $ref: "#/components/schemas/User"
+      responses:
+        "200":
+          description: "Successful"
   /savedList:
     get:
       operationId: "lists.getall_html"
@@ -256,6 +345,7 @@ paths:
       responses:
         "200":
           description: "Successful" 
+          
   /getlist:
     post:
       operationId: "lists.getlist"
@@ -294,6 +384,23 @@ paths:
         "200":
           description: "Successful"
 
+  /delete_list_swagger:
+    delete:
+      operationId: "lists.deletelist_swagger"
+      tags:
+        - "Saved trails list"
+      summary: "Deletes a list from the database based on the name of the list of saved trails "
+      requestBody:
+        required: False
+        content:
+          application/json:
+            schema:
+              x-body-name: "namelist"
+              $ref: "#/components/schemas/Delete_list"
+      responses:
+        "200":
+          description: "successfully deleted a list"
+
   /create_new:
     post:
       operationId: "lists.create_new"
@@ -319,24 +426,33 @@ paths:
       operationId: "delete.deleteUser"
       tags:
         - Delete user
-      summary: "Deleting all data stored in the database associated with the specific user"
-      requestBody:
-        required: False
-        content:
-          application/json:
-            schema:
-              x-body-name: "user"
-              nullable: True
-              $ref: "#/components/schemas/User"
+      summary: "Deleting all data stored in the database associated with the specific user only for HTML"
       responses:
         "200":
-          description: "success" 
+          description: "success"     
+
   /signout:
     get:
       operationId: "signout.user_signout"
       tags:
         -  Signout
-      summary: "Logs out a user for the html page"
+      summary: "Logs out a user for the html page NOT for swagger"
       responses:
         "200":
           description: "User logged out successfully"     
+  /deleteSwaggerforUser:
+    delete:
+      operationId: "deleteUser.deleteUserForSwagger"
+      tags:
+        - Delete user
+      summary:  "Deleting all data stored in the database associated with the specific user - SWAGGER"
+      requestBody:
+        x-body-name: "username"
+        required: False
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/User" 
+      responses:
+        "200":
+          description: "successfully deleted user information"

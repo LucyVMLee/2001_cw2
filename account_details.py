@@ -3,11 +3,13 @@ from flask import abort, make_response, render_template, request, redirect
 import requests;
 import json;
 from trial import return_userID, get_user_deets
+from authenticator import send_to_authenticator
 
 def get_account_information(info=None):
     print("YEA")
     returntype = ""
     if request.is_json:
+        info = request.get_json()
         returntype = "yaml"
     else:
         returntype = "html"
@@ -68,16 +70,21 @@ def get_account_information(info=None):
             
         return make_response(render_template("account_details.html", fName=fName, lName=lName, DOB=DOB, Address=Address, AboutMe=AboutMe, Height=Height, Weight=Weight, PhoneNum=PhoneNum, email=email))
     else:
-        email = info["email"]
-        password = info["password"]
-        if get_user_deets(email, password) == True:
-            cursor = conn.cursor()
-            userID = return_userID()
-            cursor.execute("SELECT * FROM [dbo].[CW1.get_user_login_profile_data] WHERE UserID=?", (userID))
-            user_info = str(cursor.fetchone())
-            return make_response(user_info, 200)
+        response = send_to_authenticator(info)
+        if '200' in response.status:
+            email = info["email"]
+            password = info["password"]
+            if get_user_deets(email, password) == True:
+                cursor = conn.cursor()
+                userID = return_userID()
+                cursor.execute("SELECT * FROM [dbo].[CW1.get_user_login_profile_data] WHERE UserID=?", (userID))
+                user_info = str(cursor.fetchone())
+                return make_response(user_info, 200)
+            else:
+                abort(404, "no user information found")
         else:
-            abort(404, "no user information found")
+            message = "invalid credentials"
+            return make_response(message, 404)
 
 
 def update_account_information_html(updated_info):
@@ -98,17 +105,23 @@ def update_account_information_html(updated_info):
     return make_response(render_template("success_message.html"))
 
 def update_account_information(updated_info):
-    email = updated_info["email"]
-    password = updated_info["password"]
-    if get_user_deets(email, password) == True:
-        cursor = conn.cursor()
-        aboutme = updated_info["AboutMe"]
-        userID = return_userID()
-        cursor.execute("UPDATE [dbo].[CW1.UserDetails] SET AboutMe=? WHERE UserID=?", (aboutme, userID))
-        conn.commit()
-        return make_response("about me information successfully updated", 200)
+    updated_info = request.get_json()
+    response = send_to_authenticator(info)
+    if '200' in response.status:
+        email = updated_info["email"]
+        password = updated_info["password"]
+        if get_user_deets(email, password) == True:
+            cursor = conn.cursor()
+            aboutme = updated_info["AboutMe"]
+            userID = return_userID()
+            cursor.execute("UPDATE [dbo].[CW1.UserDetails] SET AboutMe=? WHERE UserID=?", (aboutme, userID))
+            conn.commit()
+            return make_response("about me information successfully updated", 200)
+        else:
+            abort(404, "no user information found")
     else:
-        abort(404, "no user information found")
+        message = "invalid credentials"
+        return make_response(message, 200)
 
 
 
